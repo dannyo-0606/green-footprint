@@ -6441,11 +6441,11 @@
   function resetAllRecords() {
     openModal(`
       <div style="text-align:center;">
-        <h3 style="font-size:1.08rem; margin-bottom:8px;">전체 기록을 초기화할까요?</h3>
-        <p class="small-muted" style="margin:0 0 14px;">지금까지 저장된 실천·검색 기록과 즐겨찾기, 미션·아이디어 순환 상태가 모두 초기화됩니다. 필요하면 먼저 JSON 백업을 진행해 주세요.</p>
+        <h3 style="font-size:1.08rem; margin-bottom:8px;">데이터를 초기화할까요?</h3>
+        <p class="small-muted" style="margin:0 0 14px;">이 브라우저에 저장된 데이터가 모두 삭제돼요. 필요하면 먼저 데이터 백업으로 파일 보관해 주세요.</p>
         <div class="btn-grid-2">
           <button class="btn btn-outline" id="reset-cancel" type="button">취소</button>
-          <button class="btn btn-danger" id="reset-confirm" type="button">전체 초기화</button>
+          <button class="btn btn-danger" id="reset-confirm" type="button">데이터 초기화</button>
         </div>
       </div>
     `);
@@ -6469,7 +6469,7 @@
         renderExploreResult(state.currentItem, { keepCurrentReusePair: true });
       }
       closeModal();
-      showToast('모든 기록과 상태가 초기화되었습니다.');
+      showToast('저장된 데이터가 모두 삭제되었어요.');
     });
   }
 
@@ -6493,7 +6493,25 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast('JSON 백업 파일이 다운로드되었습니다.');
+    showToast('백업 파일을 내려받았어요.');
+  }
+
+  function openRestoreConfirmModal() {
+    openModal(`
+      <div style="text-align:center;">
+        <h3 style="font-size:1.08rem; margin-bottom:8px;">데이터를 복원할까요?</h3>
+        <p class="small-muted" style="margin:0 0 14px;">현재 데이터가 백업 파일의 데이터로 바뀌어요.</p>
+        <div class="btn-grid-2">
+          <button class="btn btn-outline" id="import-cancel" type="button">취소</button>
+          <button class="btn btn-primary" id="import-confirm" type="button">파일 선택하기</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('import-cancel').addEventListener('click', closeModal);
+    document.getElementById('import-confirm').addEventListener('click', () => {
+      closeModal();
+      document.getElementById('input-import-json').click();
+    });
   }
 
   function importJsonBackup(file) {
@@ -6607,9 +6625,9 @@
           state.currentReusePair = getReusePairForItem(state.currentItem, false);
           renderExploreResult(state.currentItem, { keepCurrentReusePair: true });
         }
-        showToast(`JSON 파일에서 기록 ${sanitizedRecords.length}건, 즐겨찾기 ${sanitizedFavs.length}건을 복원했어요.`);
+        showToast(`백업 파일에서 데이터 ${sanitizedRecords.length}건, 즐겨찾기 ${sanitizedFavs.length}건을 복원했어요.`);
       } catch (e) {
-        showToast('손상되었거나 올바르지 않은 JSON 백업 파일입니다. 기존 기록은 그대로 유지되었습니다.');
+        showToast('손상되었거나 올바르지 않은 백업 파일이에요. 기존 데이터는 그대로 유지되었어요.');
       }
     };
     reader.readAsText(file);
@@ -6751,9 +6769,7 @@
     });
 
     document.getElementById('btn-export-json').addEventListener('click', exportJsonBackup);
-    document.getElementById('btn-import-json').addEventListener('click', () => {
-      document.getElementById('input-import-json').click();
-    });
+    document.getElementById('btn-import-json').addEventListener('click', openRestoreConfirmModal);
     document.getElementById('input-import-json').addEventListener('change', (e) => {
       importJsonBackup(e.target.files?.[0]);
       e.target.value = '';
